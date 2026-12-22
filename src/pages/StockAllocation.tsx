@@ -110,9 +110,17 @@ export default function StockAllocation() {
       }
     }
     await logAudit('stock_allocation', 'stock_items', null, null, { changes })
+    // Pas de rechargement : le tableau reste à sa place (défilement et ordre conservés).
+    // Les valeurs saisies deviennent la nouvelle référence.
+    const saved: Grid = {}
+    for (const pid of Object.keys(grid)) {
+      saved[pid] = {}
+      for (const bid of Object.keys(grid[pid] ?? {})) saved[pid][bid] = String(Number(grid[pid][bid]) || 0)
+    }
+    setGrid(saved)
+    setOrig(JSON.parse(JSON.stringify(saved)))
     setSaving(false)
     setNotice(`${changes} modification(s) enregistrée(s).`)
-    load()
   }
 
   if (loading) return <Spinner lg />
