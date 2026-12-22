@@ -97,7 +97,7 @@ export default function Dashboard() {
   const categoryChart = useMemo(() => {
     const categories: Record<string, number> = {}
     stockItems.forEach((item) => {
-      const category = item.product?.category?.name ?? 'Sans catÃ©gorie'
+      const category = item.product?.category?.name ?? 'Sans catégorie'
       categories[category] = (categories[category] ?? 0) + item.quantity * Number(item.product?.purchase_price ?? 0)
     })
     return Object.entries(categories).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 7)
@@ -109,22 +109,22 @@ export default function Dashboard() {
     <div>
       <PageHeader
         title="Tableau de bord"
-        subtitle={isAdmin ? 'Suivez votre activitÃ© commerciale, votre stock et vos prioritÃ©s.' : 'Vue opÃ©rationnelle de votre boutique.'}
+        subtitle={isAdmin ? 'Suivez votre activité commerciale, votre stock et vos priorités.' : 'Vue opérationnelle de votre boutique.'}
         actions={<button className="btn-secondary text-xs"><CalendarDays className="w-4 h-4" /> Ce mois-ci</button>}
       />
 
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Valeur du stock" value={formatXOF(stats.stockValue)} icon={<CircleDollarSign className="w-5 h-5" />} color="primary" trend={`${formatNumber(stats.stockQty)} unitÃ©s disponibles`} />
-        <StatCard label="Chiffre dâ€™affaires du jour" value={formatXOF(stats.todayRevenue)} icon={<TrendingUp className="w-5 h-5" />} color="success" trend={`${stats.todayCount} vente${stats.todayCount > 1 ? 's' : ''} aujourdâ€™hui`} trendUp />
-        <StatCard label="Chiffre dâ€™affaires mensuel" value={formatXOF(stats.monthRevenue)} icon={<ShoppingCart className="w-5 h-5" />} color="accent" trend="Ventes finalisÃ©es ce mois" />
-        <StatCard label="Produits Ã  rÃ©approvisionner" value={formatNumber(stats.lowStock.length)} icon={<AlertTriangle className="w-5 h-5" />} color={stats.lowStock.length > 0 ? 'warning' : 'success'} trend={stats.lowStock.length > 0 ? 'Action recommandÃ©e' : 'Stock sous contrÃ´le'} />
+        <StatCard label="Valeur du stock" value={formatXOF(stats.stockValue)} icon={<CircleDollarSign className="w-5 h-5" />} color="primary" trend={`${formatNumber(stats.stockQty)} unités disponibles`} />
+        <StatCard label="Chiffre d’affaires du jour" value={formatXOF(stats.todayRevenue)} icon={<TrendingUp className="w-5 h-5" />} color="success" trend={`${stats.todayCount} vente${stats.todayCount > 1 ? 's' : ''} aujourd’hui`} trendUp />
+        <StatCard label="Chiffre d’affaires mensuel" value={formatXOF(stats.monthRevenue)} icon={<ShoppingCart className="w-5 h-5" />} color="accent" trend="Ventes finalisées ce mois" />
+        <StatCard label="Produits à réapprovisionner" value={formatNumber(stats.lowStock.length)} icon={<AlertTriangle className="w-5 h-5" />} color={stats.lowStock.length > 0 ? 'warning' : 'success'} trend={stats.lowStock.length > 0 ? 'Action recommandée' : 'Stock sous contrôle'} />
       </section>
 
       <section className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
         <div className="card p-5 xl:col-span-2">
           <div className="flex items-start justify-between mb-5">
             <div><p className="section-eyebrow">Performance</p><h2 className="font-semibold text-neutral-900 mt-1">Ventes des 7 derniers jours</h2></div>
-            <span className="text-xs font-medium text-success-700 bg-success-50 rounded-md px-2.5 py-1">ActivitÃ© rÃ©cente</span>
+            <span className="text-xs font-medium text-success-700 bg-success-50 rounded-md px-2.5 py-1">Activité récente</span>
           </div>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={dailyChart}>
@@ -138,7 +138,7 @@ export default function Dashboard() {
         </div>
 
         <div className="card p-5">
-          <div className="mb-3"><p className="section-eyebrow">RÃ©partition</p><h2 className="font-semibold text-neutral-900 mt-1">{isAdmin && boutiqueSales.length > 0 ? 'Ventes par boutique' : 'Valeur par catÃ©gorie'}</h2></div>
+          <div className="mb-3"><p className="section-eyebrow">Répartition</p><h2 className="font-semibold text-neutral-900 mt-1">{isAdmin && boutiqueSales.length > 0 ? 'Ventes par boutique' : 'Valeur par catégorie'}</h2></div>
           {((isAdmin && boutiqueSales.length > 0) || categoryChart.length > 0) ? (
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
@@ -149,13 +149,13 @@ export default function Dashboard() {
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
               </PieChart>
             </ResponsiveContainer>
-          ) : <EmptyState icon={<Boxes className="w-6 h-6" />} title="Aucune donnÃ©e" />}
+          ) : <EmptyState icon={<Boxes className="w-6 h-6" />} title="Aucune donnée" />}
         </div>
       </section>
 
       <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div className="card p-5">
-          <div className="flex items-center justify-between mb-4"><div><p className="section-eyebrow">Ã€ traiter</p><h2 className="font-semibold text-neutral-900 mt-1">Stock bas</h2></div><Link to="/stock" className="text-xs text-primary-700 hover:text-primary-800 font-semibold flex items-center gap-1">Voir tout <ArrowUpRight className="w-3 h-3" /></Link></div>
+          <div className="flex items-center justify-between mb-4"><div><p className="section-eyebrow">À traiter</p><h2 className="font-semibold text-neutral-900 mt-1">Stock bas</h2></div><Link to="/stock" className="text-xs text-primary-700 hover:text-primary-800 font-semibold flex items-center gap-1">Voir tout <ArrowUpRight className="w-3 h-3" /></Link></div>
           {stats.lowStock.length === 0 ? <EmptyState icon={<Boxes className="w-6 h-6" />} title="Aucune alerte" description="Tous les stocks sont au-dessus du seuil." /> : (
             <div className="space-y-1">{stats.lowStock.slice(0, 5).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 py-2.5 border-b border-neutral-100 last:border-0"><div className="min-w-0"><p className="text-sm font-medium text-neutral-900 truncate">{item.product?.name}</p><p className="text-xs text-neutral-500">{item.boutique?.name}</p></div><Badge variant={item.quantity === 0 ? 'error' : 'warning'}>{item.quantity} / {item.reorder_threshold}</Badge></div>)}</div>
           )}
