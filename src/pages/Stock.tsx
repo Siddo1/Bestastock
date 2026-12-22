@@ -1,13 +1,10 @@
 import { useEffect, useState, useMemo } from 'react'
-import { Boxes, Search, AlertTriangle, Edit, Plus, Loader2 } from 'lucide-react'
+import { Boxes, Search, AlertTriangle, Edit } from 'lucide-react'
 import { supabase, StockItem, Boutique, Product } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { PageHeader, Spinner, EmptyState, Badge, Modal } from '../components/ui'
+import { PageHeader, Spinner, EmptyState, Badge } from '../components/ui'
+import StockAdjustModal, { AdjustTarget } from '../components/StockAdjustModal'
 import { formatXOF, formatNumber, cn } from '../lib/utils'
-import { logAudit } from '../lib/audit'
-
-// Ligne en cours d'ajustement : `item` est null quand le produit n'a pas encore de stock dans cette boutique
-type AdjustTarget = { item: StockItem | null; product: Product; boutique: Boutique }
 
 type ProductRow = { product: Product; cells: Record<string, StockItem> }
 
@@ -27,10 +24,6 @@ export default function Stock() {
   const [boutiqueFilter, setBoutiqueFilter] = useState('')
   const [lowOnly, setLowOnly] = useState(false)
   const [adjust, setAdjust] = useState<AdjustTarget | null>(null)
-  const [newQty, setNewQty] = useState('')
-  const [adjustReason, setAdjustReason] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [adjustError, setAdjustError] = useState<string | null>(null)
   const [flashKey, setFlashKey] = useState<string | null>(null)
 
   useEffect(() => { load() }, [])
@@ -105,60 +98,22 @@ export default function Stock() {
   const totalQty = useMemo(() => visibleItems.reduce((sum, s) => sum + s.quantity, 0), [visibleItems])
 
   const openAdjust = (target: AdjustTarget) => {
-    setAdjust(target)
-    setNewQty(String(target.item?.quantity ?? 0))
-    setAdjustReason('')
-    setAdjustError(null)
+    // En vue côte à côte, rappelle les quantités du produit dans les autres boutiques
+    const others = sideBySide
+      ? columns.filter((b) => b.id !== target.boutique.id).map((b) => ({
+          boutique: b,
+          quantity: stockItems.find((s) => s.product_id === target.product.id && s.boutique_id === b.id)?.quantity ?? null,
+        }))
+      : undefined
+    setAdjust({ ...target, others })
   }
 
-  const handleAdjust = async () => {
-    if (!adjust) return
-    const targetQty = Number(newQty)
-    if (newQty.trim() === '' || !Number.isInteger(targetQty) || targetQty < 0) {
-      setAdjustError('Saisissez une quantité entière positive.')
-      return
-    }
-    const { item, product, boutique } = adjust
-    const before = item?.quantity ?? 0
-    setSaving(true)
-    setAdjustError(null)
-
-    let saved: StockItem
-    if (item) {
-      const { data: old } = await supabase.from('stock_items').select('*').eq('id', item.id).maybeSingle()
-      const updatedAt = new Date().toISOString()
-      const { error } = await supabase.from('stock_items').update({ quantity: targetQty, updated_at: updatedAt }).eq('id', item.id)
-      if (error) { setAdjustError(error.message); setSaving(false); return }
-      await logAudit('adjust_stock', 'stock_items', item.id, old, { ...old, quantity: targetQty })
-      saved = { ...item, quantity: targetQty, updated_at: updatedAt }
-    } else {
-      const { data, error } = await supabase
-        .from('stock_items')
-        .insert({ product_id: product.id, boutique_id: boutique.id, quantity: targetQty })
-        .select('*, product:products(*), boutique:boutiques(*)')
-        .single()
-      if (error || !data) { setAdjustError(error?.message ?? 'Erreur'); setSaving(false); return }
-      saved = data as StockItem
-      await logAudit('adjust_stock', 'stock_items', saved.id, null, saved)
-    }
-
-    if (targetQty !== before) {
-      await supabase.from('stock_movements').insert({
-        product_id: product.id,
-        boutique_id: boutique.id,
-        quantity: targetQty - before,
-        movement_type: 'adjustment',
-        notes: adjustReason || 'Ajustage manuel',
-        performed_by: profile?.id,
-      })
-    }
-
-    // Mise à jour sur place : le produit garde sa position dans la liste
-    setStockItems((prev) => (item ? prev.map((s) => (s.id === item.id ? saved : s)) : [...prev, saved]))
-    const key = `${product.id}:${boutique.id}`
+  // Mise à jour sur place : le produit garde sa position dans la liste
+  const handleSaved = (saved: StockItem, wasNew: boolean) => {
+    setStockItems((prev) => (wasNew ? [...prev, saved] : prev.map((s) => (s.id === saved.id ? saved : s))))
+    const key = `${saved.product_id}:${saved.boutique_id}`
     setFlashKey(key)
     setTimeout(() => setFlashKey((k) => (k === key ? null : k)), 1500)
-    setSaving(false)
     setAdjust(null)
   }
 
@@ -319,44 +274,7 @@ export default function Stock() {
         </div>
       )}
 
-      <Modal open={!!adjust} onClose={() => setAdjust(null)} title={adjust?.item ? 'Ajuster le stock' : 'Ajouter au stock de la boutique'}>
-        {adjust && (
-          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleAdjust() }}>
-            <div className="bg-neutral-50 rounded-lg p-3">
-              <p className="text-sm font-medium text-neutral-900">{adjust.product.name}</p>
-              <p className="text-xs text-neutral-500">{adjust.boutique.name} • Stock actuel : {adjust.item?.quantity ?? 0}</p>
-            </div>
-            {sideBySide && (
-              <div className="flex flex-wrap gap-2">
-                {columns.filter((b) => b.id !== adjust.boutique.id).map((b) => {
-                  const other = stockItems.find((s) => s.product_id === adjust.product.id && s.boutique_id === b.id)
-                  return (
-                    <span key={b.id} className="text-xs text-neutral-500 bg-white border border-neutral-200 rounded-md px-2 py-1">
-                      {b.name} : <span className="font-semibold text-neutral-700">{other ? formatNumber(other.quantity) : '—'}</span>
-                    </span>
-                  )
-                })}
-              </div>
-            )}
-            <div>
-              <label className="label">Nouvelle quantité</label>
-              <input type="number" min="0" step="1" className="input" value={newQty} onChange={(e) => setNewQty(e.target.value)} autoFocus />
-            </div>
-            <div>
-              <label className="label">Raison (optionnel)</label>
-              <input className="input" value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} placeholder="Casse, perte, inventaire…" />
-            </div>
-            {adjustError && <div className="text-sm text-error-600 bg-error-50 border border-error-200 rounded-lg p-3">{adjustError}</div>}
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" className="btn-secondary" onClick={() => setAdjust(null)}>Annuler</button>
-              <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : adjust.item ? null : <Plus className="w-4 h-4" />}
-                Enregistrer
-              </button>
-            </div>
-          </form>
-        )}
-      </Modal>
+      <StockAdjustModal target={adjust} onClose={() => setAdjust(null)} onSaved={handleSaved} />
     </div>
   )
 }
