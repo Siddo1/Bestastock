@@ -155,7 +155,8 @@ export default function ProductForm() {
     }
 
     setSaving(false)
-    navigate('/products')
+    // Retour à la liste à la même position, avec le produit surligné
+    navigate('/products', { state: { highlight: result.data.id } })
   }
 
   const handleDelete = async () => {
