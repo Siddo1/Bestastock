@@ -14,28 +14,28 @@ type NavItem = {
   label: string
   icon: typeof LayoutDashboard
   roles: string[]
-  group: 'Pilotage' | 'OpÃ©rations' | 'Configuration'
+  group: 'Pilotage' | 'Opérations' | 'Configuration'
 }
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, roles: ['admin', 'manager'], group: 'Pilotage' },
   { to: '/reports', label: 'Analyses & rapports', icon: FileBarChart, roles: ['admin', 'manager'], group: 'Pilotage' },
-  { to: '/pos', label: 'Point de vente', icon: ShoppingCart, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
-  { to: '/sales', label: 'Ventes', icon: Receipt, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
-  { to: '/products', label: 'Produits', icon: Package, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
-  { to: '/stock', label: 'Stock', icon: Boxes, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
-  { to: '/repartition', label: 'RÃ©partition', icon: Grid3x3, roles: ['admin'], group: 'OpÃ©rations' },
-  { to: '/purchases', label: 'Achats', icon: ShoppingBag, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
-  { to: '/suppliers', label: 'Fournisseurs', icon: Truck, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
-  { to: '/transfers', label: 'Transferts', icon: ArrowLeftRight, roles: ['admin'], group: 'OpÃ©rations' },
-  { to: '/customers', label: 'Clients', icon: Users, roles: ['admin', 'manager'], group: 'OpÃ©rations' },
+  { to: '/pos', label: 'Point de vente', icon: ShoppingCart, roles: ['admin', 'manager'], group: 'Opérations' },
+  { to: '/sales', label: 'Ventes', icon: Receipt, roles: ['admin', 'manager'], group: 'Opérations' },
+  { to: '/products', label: 'Produits', icon: Package, roles: ['admin', 'manager'], group: 'Opérations' },
+  { to: '/stock', label: 'Stock', icon: Boxes, roles: ['admin', 'manager'], group: 'Opérations' },
+  { to: '/repartition', label: 'Répartition', icon: Grid3x3, roles: ['admin'], group: 'Opérations' },
+  { to: '/purchases', label: 'Achats', icon: ShoppingBag, roles: ['admin', 'manager'], group: 'Opérations' },
+  { to: '/suppliers', label: 'Fournisseurs', icon: Truck, roles: ['admin', 'manager'], group: 'Opérations' },
+  { to: '/transfers', label: 'Transferts', icon: ArrowLeftRight, roles: ['admin'], group: 'Opérations' },
+  { to: '/customers', label: 'Clients', icon: Users, roles: ['admin', 'manager'], group: 'Opérations' },
   { to: '/import', label: 'Importation', icon: Upload, roles: ['admin'], group: 'Configuration' },
   { to: '/boutiques', label: 'Boutiques', icon: Store, roles: ['admin'], group: 'Configuration' },
   { to: '/users', label: 'Utilisateurs', icon: UserCog, roles: ['admin'], group: 'Configuration' },
-  { to: '/audit', label: 'Journal dâ€™audit', icon: ScrollText, roles: ['admin'], group: 'Configuration' },
+  { to: '/audit', label: 'Journal d’audit', icon: ScrollText, roles: ['admin'], group: 'Configuration' },
 ]
 
-const groups: NavItem['group'][] = ['Pilotage', 'OpÃ©rations', 'Configuration']
+const groups: NavItem['group'][] = ['Pilotage', 'Opérations', 'Configuration']
 
 export default function Layout() {
   const { profile, signOut } = useAuth()
@@ -122,7 +122,7 @@ export default function Layout() {
               <p className="text-white text-xs font-semibold truncate">{profile?.full_name || 'Utilisateur'}</p>
               <p className="text-primary-200/70 text-[11px] truncate">{isAdmin ? 'Administrateur' : 'Gestionnaire'}</p>
             </div>
-            <button onClick={handleSignOut} className="p-1.5 text-primary-200/70 hover:text-white hover:bg-white/10 rounded-md" title="DÃ©connexion">
+            <button onClick={handleSignOut} className="p-1.5 text-primary-200/70 hover:text-white hover:bg-white/10 rounded-md" title="Déconnexion">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -140,7 +140,7 @@ export default function Layout() {
           </div>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button className="hidden md:flex items-center gap-2 h-10 w-56 rounded-lg border border-neutral-200 bg-neutral-50 px-3 text-left text-xs text-neutral-400 hover:border-primary-200">
-              <Search className="w-4 h-4" /> Rechercherâ€¦
+              <Search className="w-4 h-4" /> Rechercher…
             </button>
             <button className="relative w-10 h-10 rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-primary-700" aria-label="Notifications">
               <Bell className="w-[18px] h-[18px] mx-auto" />
